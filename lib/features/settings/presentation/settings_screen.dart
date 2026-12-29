@@ -49,7 +49,7 @@ class SettingsScreen extends ConsumerWidget {
       BuildContext context, WidgetRef ref, AppLocalizations l10n) {
     final authState = ref.watch(authNotifierProvider);
     final user = authState.value;
-    final avatarUrl = ref.watch(avatarUrlProvider);
+    final avatarUrl = ref.watch(displayAvatarUrlProvider);
     final uploadState = ref.watch(avatarUploadProvider);
 
     return CustomCard(

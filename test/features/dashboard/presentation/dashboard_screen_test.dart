@@ -31,14 +31,6 @@ const _mockResponse = DashboardResponseModel(
   ],
 );
 
-/// B39 F2 (B34): the header watches avatarUrlProvider (no more synchronous
-/// FirebaseAuth.instance read during build), so tests stub it with a null URL
-/// and render the initial-letter avatar — no Firebase app required.
-class _StubAvatarUrl extends AvatarUrl {
-  @override
-  String? build() => null;
-}
-
 void main() {
   group('DashboardScreen — REST data pipeline', () {
     /// The Owl AI mascot schedules its next blink with a 3–5s Future.delayed.
@@ -59,8 +51,12 @@ void main() {
           // S18: dashboard now renders goal chips — stub the goals list so the
           // test does not hit FirebaseAuth/HTTP.
           restGoalsProvider.overrideWith((ref) async => []),
-          // B39 F2 (B34): header avatar comes from this provider now.
-          avatarUrlProvider.overrideWith(_StubAvatarUrl.new),
+          // B39 F2 (B34): the header reads the avatar from a provider instead of
+          // FirebaseAuth.instance, so no Firebase app is needed. Since B174 that
+          // provider is displayAvatarUrlProvider, which already folds in the
+          // "signed URL, else Google photo" rule — null here renders the
+          // initial-letter avatar, which is what this test asserts.
+          displayAvatarUrlProvider.overrideWithValue(null),
         ],
         child: const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,

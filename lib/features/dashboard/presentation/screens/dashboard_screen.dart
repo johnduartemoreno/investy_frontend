@@ -266,7 +266,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     // B39 F2 (B34): watch avatarUrlProvider instead of reading
     // FirebaseAuth.instance synchronously — testable via override, and the
     // header refreshes when a new avatar is uploaded in Settings.
-    final photoURL = ref.watch(avatarUrlProvider);
+    final photoURL = ref.watch(displayAvatarUrlProvider);
     final initial = rawName.isNotEmpty ? rawName.trim()[0].toUpperCase() : '?';
 
     return Row(
