@@ -82,8 +82,33 @@ Add `--dart-define=GIT_SHA=$(git rev-parse --short HEAD)` to stamp the build SHA
 | `alertsProvider` | `GET /price-alerts` | User's price alerts list (B12) |
 | `AlertFormController` | `POST` / `DELETE /price-alerts` | Create / delete a price alert (B12) |
 | `FitScoreController` | `GET /assets/{symbol}/fit` | Fit Score of a purchase (S19) — imperative, debounced |
+| `avatarUrlProvider` | `GET /avatar` | Signed avatar URL, or the Firebase/Google photo on `204` (B174) |
+| `displayAvatarUrlProvider` | _(derived)_ | What widgets render: the signed URL once it arrives, the Google photo meanwhile (B174) |
+| `AvatarUpload` | `GET /avatar/upload-url` → `PUT /avatar` | Upload a profile photo and store its key (B174) |
 | `BuyAssetController` | `POST /transactions` | BUY order |
 | `SellAssetController` | `POST /transactions` | SELL order |
+
+## Profile photo (B174)
+
+The photo used to survive only in memory: no endpoint returned the stored one, so
+closing the app brought back the Google avatar. Since B174 it is read from the
+backend and survives a restart.
+
+The URL is **signed and expires in an hour**, so it cannot be cached across
+sessions — it has to be asked for. `displayAvatarUrlProvider` exists so the two
+screens that show an avatar (settings, dashboard header) do not each grow their
+own copy of the "signed URL, else Google photo" rule, and so the header does not
+flash an initial on every open while the request is in flight.
+
+A `204` means the user never uploaded one and the Google photo is used — a real
+value for that user, not a placeholder. **Any other failure surfaces as
+`AsyncError`** rather than silently falling back: showing one user another user's
+face is worse than showing nothing.
+
+`FirebaseAuth` is reached through `currentUserIdProvider` and
+`firebasePhotoUrlProvider` so these rules can be unit-tested —
+`FirebaseAuth.instance` throws when Firebase was never initialised, which is every
+unit test.
 
 ## Fit Score card (S19)
 
